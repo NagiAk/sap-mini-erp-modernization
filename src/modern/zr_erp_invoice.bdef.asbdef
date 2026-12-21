@@ -1,0 +1,61 @@
+managed with additional save implementation in class zbp_r_erp_invoice unique;
+strict ( 2 );
+
+define behavior for ZR_ERP_Invoice alias Invoice
+persistent table zerp_inv_h
+lock master
+authorization master ( global )
+early numbering
+{
+  create;
+  update ( internal );
+  association _Items { create ( internal ); }
+
+  field ( readonly ) Invoice, SalesOrder, Customer, InvoiceDate, DueDate, NetAmount, TaxAmount,
+                     GrossAmount, PaidAmount, Currency, DunningLevel, Status;
+  field ( mandatory : create ) Delivery;
+
+  determination calculate on save { create; }
+  validation validateDelivery on save { create; field Delivery; }
+
+  mapping for zerp_inv_h
+  {
+    Invoice      = invoice_id;
+    Delivery     = delivery_id;
+    SalesOrder   = order_id;
+    Customer     = customer_id;
+    InvoiceDate  = invoice_date;
+    DueDate      = due_date;
+    NetAmount    = net_amount;
+    TaxAmount    = tax_amount;
+    GrossAmount  = gross_amount;
+    PaidAmount   = paid_amount;
+    Currency     = currency;
+    DunningLevel = dunning_level;
+    Status       = status;
+  }
+}
+
+define behavior for ZR_ERP_InvoiceItem alias Item
+persistent table zerp_inv_i
+lock dependent by _Invoice
+authorization dependent by _Invoice
+early numbering
+{
+  association _Invoice;
+
+  field ( readonly ) Invoice, InvoiceItem, Product, Quantity, Unit, UnitPrice, DiscountPct, NetAmount, Currency;
+
+  mapping for zerp_inv_i
+  {
+    Invoice     = invoice_id;
+    InvoiceItem = item_no;
+    Product     = product_id;
+    Quantity    = quantity;
+    Unit        = unit;
+    UnitPrice   = unit_price;
+    DiscountPct = discount_pct;
+    NetAmount   = net_amount;
+    Currency    = currency;
+  }
+}

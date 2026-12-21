@@ -1,0 +1,6 @@
+CLASS zbp_r_erp_invoice DEFINITION PUBLIC ABSTRACT FINAL FOR BEHAVIOR OF zr_erp_invoice.
+ENDCLASS.
+
+
+CLASS zbp_r_erp_invoice IMPLEMENTATION.
+ENDCLASS.

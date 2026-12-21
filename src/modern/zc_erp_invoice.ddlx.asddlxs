@@ -1,0 +1,38 @@
+@Metadata.layer: #CUSTOMER
+@UI.headerInfo: { typeName: 'Invoice', typeNamePlural: 'Invoices', title: { value: 'Invoice' } }
+annotate entity ZC_ERP_Invoice with
+{
+  @UI.facet: [
+    { id: 'Invoice', type: #IDENTIFICATION_REFERENCE, label: 'Invoice', position: 10 },
+    { id: 'Items', type: #LINEITEM_REFERENCE, targetElement: '_Items', label: 'Items', position: 20 }
+  ]
+  @UI: { lineItem: [ { position: 10 } ], identification: [ { position: 10 } ], selectionField: [ { position: 10 } ] }
+  Invoice;
+
+  @UI: { lineItem: [ { position: 20 } ], identification: [ { position: 20 } ] }
+  Delivery;
+
+  @UI.identification: [ { position: 30 } ]
+  SalesOrder;
+
+  @UI: { lineItem: [ { position: 30 } ], identification: [ { position: 40 } ], selectionField: [ { position: 20 } ] }
+  Customer;
+
+  @UI: { lineItem: [ { position: 40 } ], identification: [ { position: 50 } ] }
+  InvoiceDate;
+
+  @UI: { lineItem: [ { position: 50 } ], identification: [ { position: 60 } ] }
+  DueDate;
+
+  @UI.identification: [ { position: 70 } ]
+  NetAmount;
+
+  @UI.identification: [ { position: 80 } ]
+  TaxAmount;
+
+  @UI: { lineItem: [ { position: 60 } ], identification: [ { position: 90 } ] }
+  GrossAmount;
+
+  @UI: { lineItem: [ { position: 70 } ], identification: [ { position: 100 } ], selectionField: [ { position: 30 } ] }
+  Status;
+}

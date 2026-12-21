@@ -1,0 +1,12 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_ERP_Invoice alias Invoice
+{
+  use association _Items;
+}
+
+define behavior for ZC_ERP_InvoiceItem alias Item
+{
+  use association _Invoice;
+}
