@@ -5,7 +5,6 @@ define behavior for ZC_ERP_SalesOrder alias SalesOrder
 {
   use create;
   use update;
-  use delete;
 
   use action deliver;
 
@@ -14,8 +13,5 @@ define behavior for ZC_ERP_SalesOrder alias SalesOrder
 
 define behavior for ZC_ERP_SalesOrderItem alias Item
 {
-  use update;
-  use delete;
-
   use association _SalesOrder;
 }

@@ -9,12 +9,11 @@ early numbering
 {
   create;
   update;
-  delete;
   association _Items { create; }
 
   field ( readonly ) SalesOrder, Status, Currency, CreatedBy, CreatedOn;
-  field ( readonly : update ) Customer;
-  field ( mandatory ) Customer, OrderDate;
+  field ( mandatory : create, readonly : update ) Customer;
+  field ( mandatory ) OrderDate;
 
   action deliver result [1] $self;
 
@@ -39,8 +38,7 @@ lock dependent by _SalesOrder
 authorization dependent by _SalesOrder
 early numbering
 {
-  update;
-  delete;
+  update ( internal );
   association _SalesOrder;
 
   field ( readonly ) SalesOrder, SalesOrderItem, Unit, UnitPrice, Currency;

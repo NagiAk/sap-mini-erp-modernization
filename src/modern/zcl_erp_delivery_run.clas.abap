@@ -18,12 +18,16 @@ CLASS zcl_erp_delivery_run IMPLEMENTATION.
         FAILED DATA(failed) REPORTED DATA(reported).
 
       IF failed IS INITIAL.
-        COMMIT ENTITIES.
-        out->write( |{ order-SalesOrder }: delivered| ).
-      ELSE.
-        ROLLBACK ENTITIES.
-        out->write( |{ order-SalesOrder }: skipped, { reported-salesorder[ 1 ]-%msg->if_message~get_text( ) }| ).
+        COMMIT ENTITIES RESPONSE OF zr_erp_salesorder FAILED DATA(commit_failed).
+        IF commit_failed IS INITIAL.
+          out->write( |{ order-SalesOrder }: delivered| ).
+          CONTINUE.
+        ENDIF.
       ENDIF.
+
+      ROLLBACK ENTITIES.
+      DATA(msg) = VALUE #( reported-salesorder[ 1 ]-%msg OPTIONAL ).
+      out->write( |{ order-SalesOrder }: skipped{ COND #( WHEN msg IS BOUND THEN `, ` && msg->if_message~get_text( ) ) }| ).
     ENDLOOP.
   ENDMETHOD.
 

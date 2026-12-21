@@ -6,9 +6,9 @@ CLASS lhc_salesorder DEFINITION INHERITING FROM cl_abap_behavior_handler.
            END OF ty_qty,
            tt_qty TYPE STANDARD TABLE OF ty_qty WITH NON-UNIQUE KEY product.
 
-    CLASS-METHODS missing_stock
+    CLASS-METHODS reserve_stock
       IMPORTING items         TYPE tt_qty
-                stock         TYPE tt_qty
+      CHANGING  stock         TYPE tt_qty
       RETURNING VALUE(result) TYPE string.
 
   PRIVATE SECTION.
@@ -37,7 +37,6 @@ CLASS lhc_salesorder IMPLEMENTATION.
   METHOD get_global_authorizations.
     result = VALUE #( %create         = if_abap_behv=>auth-allowed
                       %update         = if_abap_behv=>auth-allowed
-                      %delete         = if_abap_behv=>auth-allowed
                       %action-deliver = if_abap_behv=>auth-allowed ).
   ENDMETHOD.
 
@@ -45,7 +44,7 @@ CLASS lhc_salesorder IMPLEMENTATION.
   METHOD earlynumbering_create.
     " shortcut: MAX + 1 can collide when two sessions create at once, move to a number range object when one is maintained
     SELECT SINGLE FROM zerp_so_h FIELDS MAX( order_id ) INTO @DATA(last_id).
-    DATA(next) = CONV i( substring( val = last_id off = 2 ) ).
+    DATA(next) = CONV i( last_id+2(8) ).
 
     LOOP AT entities INTO DATA(entity).
       next += 1.
@@ -132,11 +131,12 @@ CLASS lhc_salesorder IMPLEMENTATION.
       INTO TABLE @stock.
 
     LOOP AT orders INTO DATA(order).
-      DATA(error) = COND string(
-        WHEN order-Status <> 'N' THEN |Order { order-SalesOrder } is not new|
-        ELSE missing_stock( items = VALUE #( FOR i IN items WHERE ( SalesOrder = order-SalesOrder )
-                                             ( product = i-Product quantity = i-Quantity ) )
-                            stock = stock ) ).
+      DATA(error) = COND string( WHEN order-Status <> 'N' THEN |Order { order-SalesOrder } is not new| ).
+      IF error IS INITIAL.
+        error = reserve_stock( EXPORTING items = VALUE #( FOR i IN items WHERE ( SalesOrder = order-SalesOrder )
+                                                          ( product = i-Product quantity = i-Quantity ) )
+                               CHANGING  stock = stock ).
+      ENDIF.
 
       IF error IS NOT INITIAL.
         APPEND VALUE #( %tky = order-%tky ) TO failed-salesorder.
@@ -154,7 +154,7 @@ CLASS lhc_salesorder IMPLEMENTATION.
   ENDMETHOD.
 
 
-  METHOD missing_stock.
+  METHOD reserve_stock.
     IF items IS INITIAL.
       result = `Order has no items`.
       RETURN.
@@ -170,6 +170,10 @@ CLASS lhc_salesorder IMPLEMENTATION.
         result = |Not enough stock for { need-product }|.
         RETURN.
       ENDIF.
+    ENDLOOP.
+
+    LOOP AT needed INTO need.
+      stock[ product = need-product ]-quantity = stock[ product = need-product ]-quantity - need-quantity.
     ENDLOOP.
   ENDMETHOD.
 
@@ -256,7 +260,7 @@ CLASS lsc_zr_erp_salesorder IMPLEMENTATION.
       " shortcut: MAX + 1 ids and stock checked without a lock, add an ENQU on ZERP_STOCK and number ranges if runs overlap
       SELECT SINGLE FROM zerp_dlv_h FIELDS MAX( delivery_id ) INTO @DATA(last_delivery).
       DATA(delivery_id) = CONV zerp_dlv_h-delivery_id(
-        |DL{ CONV i( substring( val = last_delivery off = 2 ) ) + 1 WIDTH = 8 ALIGN = RIGHT PAD = '0' }| ).
+        |DL{ CONV i( last_delivery+2(8) ) + 1 WIDTH = 8 ALIGN = RIGHT PAD = '0' }| ).
 
       INSERT zerp_dlv_h FROM @( VALUE zerp_dlv_h( delivery_id   = delivery_id
                                                   order_id      = delivered-SalesOrder
@@ -265,7 +269,7 @@ CLASS lsc_zr_erp_salesorder IMPLEMENTATION.
                                                   status        = 'O' ) ).
 
       SELECT SINGLE FROM zerp_stock_move FIELDS MAX( move_id ) INTO @DATA(last_move).
-      DATA(move_no) = CONV i( substring( val = last_move off = 2 ) ).
+      DATA(move_no) = CONV i( last_move+2(8) ).
 
       LOOP AT items INTO DATA(item).
         move_no += 1.
