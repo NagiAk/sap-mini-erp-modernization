@@ -1,0 +1,6 @@
+CLASS zbp_r_erp_salesorder DEFINITION PUBLIC ABSTRACT FINAL FOR BEHAVIOR OF zr_erp_salesorder.
+ENDCLASS.
+
+
+CLASS zbp_r_erp_salesorder IMPLEMENTATION.
+ENDCLASS.

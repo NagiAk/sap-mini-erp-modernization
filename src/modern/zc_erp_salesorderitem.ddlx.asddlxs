@@ -1,0 +1,17 @@
+@Metadata.layer: #CUSTOMER
+@UI.headerInfo: { typeName: 'Item', typeNamePlural: 'Items', title: { value: 'SalesOrderItem' } }
+annotate entity ZC_ERP_SalesOrderItem with
+{
+  @UI.facet: [ { id: 'Item', type: #IDENTIFICATION_REFERENCE, label: 'Item', position: 10 } ]
+  @UI: { lineItem: [ { position: 10 } ], identification: [ { position: 10 } ] }
+  SalesOrderItem;
+
+  @UI: { lineItem: [ { position: 20 } ], identification: [ { position: 20 } ] }
+  Product;
+
+  @UI: { lineItem: [ { position: 30 } ], identification: [ { position: 30 } ] }
+  Quantity;
+
+  @UI: { lineItem: [ { position: 40 } ], identification: [ { position: 40 } ] }
+  UnitPrice;
+}

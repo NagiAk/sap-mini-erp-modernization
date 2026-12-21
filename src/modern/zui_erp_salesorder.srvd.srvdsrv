@@ -1,0 +1,5 @@
+@EndUserText.label: 'Sales Order Management'
+define service ZUI_ERP_SALESORDER {
+  expose ZC_ERP_SalesOrder     as SalesOrder;
+  expose ZC_ERP_SalesOrderItem as Item;
+}

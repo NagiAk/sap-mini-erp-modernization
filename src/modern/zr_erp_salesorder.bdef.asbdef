@@ -1,0 +1,62 @@
+managed with additional save implementation in class zbp_r_erp_salesorder unique;
+strict ( 2 );
+
+define behavior for ZR_ERP_SalesOrder alias SalesOrder
+persistent table zerp_so_h
+lock master
+authorization master ( global )
+early numbering
+{
+  create;
+  update;
+  delete;
+  association _Items { create; }
+
+  field ( readonly ) SalesOrder, Status, Currency, CreatedBy, CreatedOn;
+  field ( readonly : update ) Customer;
+  field ( mandatory ) Customer, OrderDate;
+
+  action deliver result [1] $self;
+
+  determination setDefaults on modify { create; }
+  validation validateCustomer on save { create; field Customer; }
+
+  mapping for zerp_so_h
+  {
+    SalesOrder = order_id;
+    Customer   = customer_id;
+    OrderDate  = order_date;
+    Status     = status;
+    Currency   = currency;
+    CreatedBy  = created_by;
+    CreatedOn  = created_on;
+  }
+}
+
+define behavior for ZR_ERP_SalesOrderItem alias Item
+persistent table zerp_so_i
+lock dependent by _SalesOrder
+authorization dependent by _SalesOrder
+early numbering
+{
+  update;
+  delete;
+  association _SalesOrder;
+
+  field ( readonly ) SalesOrder, SalesOrderItem, Unit, UnitPrice, Currency;
+  field ( mandatory ) Product, Quantity;
+
+  determination setPrice on modify { create; field Product; }
+  validation validateItem on save { create; field Product, Quantity; }
+
+  mapping for zerp_so_i
+  {
+    SalesOrder     = order_id;
+    SalesOrderItem = item_no;
+    Product        = product_id;
+    Quantity       = quantity;
+    Unit           = unit;
+    UnitPrice      = unit_price;
+    Currency       = currency;
+  }
+}
