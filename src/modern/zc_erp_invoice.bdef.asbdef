@@ -3,6 +3,8 @@ strict ( 2 );
 
 define behavior for ZC_ERP_Invoice alias Invoice
 {
+  use action dun;
+
   use association _Items;
 }
 

@@ -10,6 +10,7 @@ Mini ERP built twice in ABAP: legacy code vs. modern S/4HANA clean core (RAP, CD
 - `ZERP_LEG_ORDER_UPLOAD` reads orders from a CSV file
 - `ZERP_LEG_DELIVERY` is the nightly delivery run
 - `ZERP_LEG_INVOICE` bills every open delivery
+- `ZERP_LEG_DUNNING` sends reminders for overdue invoices
 
 `src/modern` does the same two jobs on ABAP Cloud with a managed RAP business object on the same tables.
 
@@ -18,6 +19,7 @@ Mini ERP built twice in ABAP: legacy code vs. modern S/4HANA clean core (RAP, CD
 - `ZCL_ERP_DELIVERY_RUN` calls the `deliver` action for every new order
 - `ZR_ERP_INVOICE` / `ZC_ERP_INVOICE` with the service `ZUI_ERP_INVOICE`, pricing in `ZCL_ERP_INVOICE_CALC`
 - `ZCL_ERP_INVOICE_RUN` creates an invoice for every open delivery
+- `ZCL_ERP_DUNNING_RUN` calls the `dun` action on every overdue invoice
 
 Both sides keep the same codes and id formats, so the legacy delivery run also picks up orders created by the modern side.
 
@@ -34,9 +36,12 @@ Both sides keep the same codes and id formats, so the legacy delivery run also p
 | Invoice priced from today's product master, not the order | price taken from the order item |
 | Customer class without a discount entry gets the previous customer's discount | no entry means no discount |
 | Tax rounded per item, so totals drift by cents | tax rounded once on the invoice total |
+| Dunning thresholds checked in the wrong order, levels 2 and 3 never happen | highest level the days allow |
+| Days overdue counted from the invoice date | counted from the due date |
+| Invoices that are already paid still get reminders | paid invoices are skipped |
 
 ## Running the modern side
 
 1. Pull the repo with abapGit and activate everything.
 2. Create service bindings on `ZUI_ERP_SALESORDER` and `ZUI_ERP_INVOICE` (OData V4 UI), publish them, and preview.
-3. Run `ZCL_ERP_TEST_DATA`, then `ZCL_ERP_ORDER_UPLOAD`, `ZCL_ERP_DELIVERY_RUN` and `ZCL_ERP_INVOICE_RUN` with F9.
+3. Run `ZCL_ERP_TEST_DATA`, then `ZCL_ERP_ORDER_UPLOAD`, `ZCL_ERP_DELIVERY_RUN`, `ZCL_ERP_INVOICE_RUN` and `ZCL_ERP_DUNNING_RUN` with F9.

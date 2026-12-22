@@ -21,10 +21,17 @@ CLASS zcl_erp_invoice_calc DEFINITION PUBLIC FINAL CREATE PUBLIC.
              gross TYPE zerp_inv_h-gross_amount,
            END OF ty_totals.
 
+    TYPES tt_days TYPE STANDARD TABLE OF i WITH EMPTY KEY.
+
     CLASS-METHODS calculate
       IMPORTING rates         TYPE ty_rates
       CHANGING  lines         TYPE tt_lines
       RETURNING VALUE(result) TYPE ty_totals.
+
+    CLASS-METHODS dunning_level
+      IMPORTING days_overdue  TYPE i
+                thresholds    TYPE tt_days
+      RETURNING VALUE(result) TYPE zerp_inv_h-dunning_level.
 ENDCLASS.
 
 
@@ -42,6 +49,15 @@ CLASS zcl_erp_invoice_calc IMPLEMENTATION.
 
     result-tax = result-net * rates-tax_pct / 100.
     result-gross = result-net + result-tax.
+  ENDMETHOD.
+
+
+  METHOD dunning_level.
+    LOOP AT thresholds INTO DATA(threshold).
+      IF days_overdue > threshold.
+        result = sy-tabix.
+      ENDIF.
+    ENDLOOP.
   ENDMETHOD.
 
 ENDCLASS.

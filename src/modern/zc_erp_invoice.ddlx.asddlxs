@@ -6,7 +6,11 @@ annotate entity ZC_ERP_Invoice with
     { id: 'Invoice', type: #IDENTIFICATION_REFERENCE, label: 'Invoice', position: 10 },
     { id: 'Items', type: #LINEITEM_REFERENCE, targetElement: '_Items', label: 'Items', position: 20 }
   ]
-  @UI: { lineItem: [ { position: 10 } ], identification: [ { position: 10 } ], selectionField: [ { position: 10 } ] }
+  @UI: {
+    lineItem:       [ { position: 10 }, { type: #FOR_ACTION, dataAction: 'dun', label: 'Send Reminder' } ],
+    identification: [ { position: 10 }, { type: #FOR_ACTION, dataAction: 'dun', label: 'Send Reminder' } ],
+    selectionField: [ { position: 10 } ]
+  }
   Invoice;
 
   @UI: { lineItem: [ { position: 20 } ], identification: [ { position: 20 } ] }
@@ -35,4 +39,7 @@ annotate entity ZC_ERP_Invoice with
 
   @UI: { lineItem: [ { position: 70 } ], identification: [ { position: 100 } ], selectionField: [ { position: 30 } ] }
   Status;
+
+  @UI: { lineItem: [ { position: 80 } ], identification: [ { position: 110 } ] }
+  DunningLevel;
 }
