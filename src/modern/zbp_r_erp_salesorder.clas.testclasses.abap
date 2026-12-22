@@ -58,6 +58,7 @@ ENDCLASS.
 
 CLASS ltc_salesorder_bo DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
   PRIVATE SECTION.
+    CLASS-DATA cds_env TYPE REF TO if_cds_test_environment.
     CLASS-DATA sql_env TYPE REF TO if_osql_test_environment.
 
     CLASS-METHODS class_setup.
@@ -78,18 +79,22 @@ ENDCLASS.
 CLASS ltc_salesorder_bo IMPLEMENTATION.
 
   METHOD class_setup.
+    cds_env = cl_cds_test_environment=>create_for_multiple_cds( i_for_entities = VALUE #(
+      ( i_for_entity = 'ZR_ERP_SALESORDER' ) ( i_for_entity = 'ZR_ERP_SALESORDERITEM' ) ) ).
+    cds_env->enable_double_redirection( ).
     sql_env = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
-      ( 'ZERP_SO_H' ) ( 'ZERP_SO_I' ) ( 'ZERP_CUSTOMER' ) ( 'ZERP_PRODUCT' )
-      ( 'ZERP_STOCK' ) ( 'ZERP_DLV_H' ) ( 'ZERP_DLV_I' ) ( 'ZERP_STOCK_MOVE' ) ) ).
+      ( 'ZERP_CUSTOMER' ) ( 'ZERP_PRODUCT' ) ( 'ZERP_STOCK' ) ( 'ZERP_DLV_H' ) ( 'ZERP_DLV_I' ) ( 'ZERP_STOCK_MOVE' ) ) ).
   ENDMETHOD.
 
 
   METHOD class_teardown.
+    cds_env->destroy( ).
     sql_env->destroy( ).
   ENDMETHOD.
 
 
   METHOD setup.
+    cds_env->clear_doubles( ).
     sql_env->clear_doubles( ).
 
     DATA customers TYPE STANDARD TABLE OF zerp_customer WITH EMPTY KEY.
@@ -177,8 +182,8 @@ CLASS ltc_salesorder_bo IMPLEMENTATION.
     heads = VALUE #( ( order_id = 'SO00000001' customer_id = 'C0001' status = 'N' currency = 'EUR' ) ).
     items = VALUE #( ( order_id = 'SO00000001' item_no = '000010' product_id = 'P0001' unit = 'ST' quantity = 3 ) ).
     stocks = VALUE #( ( product_id = 'P0001' base_unit = 'ST' quantity = stock ) ).
-    sql_env->insert_test_data( heads ).
-    sql_env->insert_test_data( items ).
+    cds_env->insert_test_data( heads ).
+    cds_env->insert_test_data( items ).
     sql_env->insert_test_data( stocks ).
   ENDMETHOD.
 

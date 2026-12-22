@@ -6,12 +6,12 @@ CLASS zcl_erp_suppl_invoice_upload DEFINITION PUBLIC FINAL CREATE PUBLIC.
     TYPES: BEGIN OF ty_row,
              supplier_ref TYPE zerp_sinv_h-supplier_ref,
              po_id        TYPE zerp_sinv_h-po_id,
-             po_item      TYPE zerp_sinv_i-po_item,
+             po_item      TYPE string,
              quantity     TYPE string,
              price        TYPE string,
              invoice_date TYPE zerp_sinv_h-invoice_date,
            END OF ty_row,
-           tt_rows TYPE SORTED TABLE OF ty_row WITH NON-UNIQUE KEY supplier_ref.
+           tt_rows TYPE SORTED TABLE OF ty_row WITH NON-UNIQUE KEY supplier_ref po_id.
 
     METHODS to_number
       IMPORTING text          TYPE string
@@ -37,7 +37,7 @@ CLASS zcl_erp_suppl_invoice_upload IMPLEMENTATION.
       INSERT row INTO TABLE rows.
     ENDLOOP.
 
-    LOOP AT rows INTO DATA(first) GROUP BY first-supplier_ref INTO DATA(invoice).
+    LOOP AT rows INTO DATA(first) GROUP BY ( ref = first-supplier_ref po = first-po_id ) INTO DATA(invoice).
       MODIFY ENTITIES OF zr_erp_supplierinvoice
         ENTITY SupplierInvoice
           CREATE FIELDS ( PurchaseOrder SupplierReference InvoiceDate )
@@ -49,7 +49,7 @@ CLASS zcl_erp_suppl_invoice_upload IMPLEMENTATION.
           WITH VALUE #( ( %cid_ref = 'SI'
                           %target  = VALUE #( FOR r IN GROUP invoice INDEX INTO i
                                               ( %cid              = |ITEM{ i }|
-                                                PurchaseOrderItem = r-po_item
+                                                PurchaseOrderItem = CONV #( r-po_item )
                                                 Quantity          = to_number( r-quantity )
                                                 UnitPrice         = to_number( r-price ) ) ) ) )
         MAPPED DATA(mapped).

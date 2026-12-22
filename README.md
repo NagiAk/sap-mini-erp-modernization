@@ -91,4 +91,4 @@ Both sides keep the same codes and id formats, so the legacy delivery run also p
 1. Pull the repo with abapGit and activate everything.
 2. Create service bindings on `ZUI_ERP_SALESORDER`, `ZUI_ERP_INVOICE` (invoices and payments) and `ZUI_ERP_PURCHASEORDER` (purchase orders, goods receipts, supplier invoices), OData V4 UI, publish them, and preview.
 3. Run `ZCL_ERP_TEST_DATA`, then `ZCL_ERP_ORDER_UPLOAD`, `ZCL_ERP_DELIVERY_RUN`, `ZCL_ERP_INVOICE_RUN`, `ZCL_ERP_PAYMENT_UPLOAD`, `ZCL_ERP_DUNNING_RUN`, `ZCL_ERP_REORDER_RUN`, `ZCL_ERP_GOODS_RECEIPT_UPLOAD`, `ZCL_ERP_SUPPL_INVOICE_UPLOAD` and `ZCL_ERP_SUPPL_PAYMENT_RUN` with F9.
-4. Run the unit tests with Ctrl+Shift+F10 on the package. The calculation classes are pure logic; the sales order tests run the BO through EML on SQL test doubles.
+4. Run the unit tests with Ctrl+Shift+F10 on the package. The calculation classes are pure logic; the sales order tests run the BO through EML on CDS and SQL test doubles.

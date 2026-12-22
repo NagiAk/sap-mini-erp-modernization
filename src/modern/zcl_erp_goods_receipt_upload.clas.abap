@@ -5,7 +5,7 @@ CLASS zcl_erp_goods_receipt_upload DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PRIVATE SECTION.
     TYPES: BEGIN OF ty_row,
              po_id    TYPE zerp_po_h-po_id,
-             po_item  TYPE zerp_po_i-item_no,
+             po_item  TYPE string,
              quantity TYPE string,
            END OF ty_row,
            tt_rows TYPE SORTED TABLE OF ty_row WITH NON-UNIQUE KEY po_id.
@@ -44,7 +44,7 @@ CLASS zcl_erp_goods_receipt_upload IMPLEMENTATION.
           WITH VALUE #( ( %cid_ref = 'GR'
                           %target  = VALUE #( FOR r IN GROUP order INDEX INTO i
                                               ( %cid              = |ITEM{ i }|
-                                                PurchaseOrderItem = r-po_item
+                                                PurchaseOrderItem = CONV #( r-po_item )
                                                 Quantity          = to_quantity( r-quantity ) ) ) ) )
         MAPPED DATA(mapped).
 

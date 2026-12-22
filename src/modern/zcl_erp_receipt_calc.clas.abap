@@ -65,9 +65,11 @@ CLASS zcl_erp_receipt_calc IMPLEMENTATION.
 
 
   METHOD block_reason.
+    DATA totals TYPE tt_qty.
     LOOP AT invoiced INTO DATA(line).
+      COLLECT VALUE ty_qty( po_item = line-po_item quantity = line-quantity ) INTO totals.
       DATA(order) = VALUE #( expected[ po_item = line-po_item ] OPTIONAL ).
-      IF line-quantity > order-quantity.
+      IF totals[ po_item = line-po_item ]-quantity > order-quantity.
         result = |Item { line-po_item }: invoiced more than received|.
         RETURN.
       ENDIF.
