@@ -1,0 +1,29 @@
+managed with additional save implementation in class zbp_r_erp_payment unique;
+strict ( 2 );
+
+define behavior for ZR_ERP_Payment alias Payment
+persistent table zerp_payment
+lock master
+authorization master ( global )
+early numbering
+{
+  create;
+  update ( internal );
+
+  field ( readonly ) Payment, Customer, Currency;
+  field ( mandatory : create ) Invoice, PaymentDate, Amount, BankReference;
+
+  determination setFromInvoice on modify { create; }
+  validation validatePayment on save { create; }
+
+  mapping for zerp_payment
+  {
+    Payment       = payment_id;
+    Invoice       = invoice_id;
+    Customer      = customer_id;
+    PaymentDate   = payment_date;
+    Amount        = amount;
+    Currency      = currency;
+    BankReference = bank_reference;
+  }
+}

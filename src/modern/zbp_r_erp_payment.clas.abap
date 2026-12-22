@@ -1,0 +1,6 @@
+CLASS zbp_r_erp_payment DEFINITION PUBLIC ABSTRACT FINAL FOR BEHAVIOR OF zr_erp_payment.
+ENDCLASS.
+
+
+CLASS zbp_r_erp_payment IMPLEMENTATION.
+ENDCLASS.

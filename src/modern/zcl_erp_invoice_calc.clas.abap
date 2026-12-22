@@ -32,6 +32,13 @@ CLASS zcl_erp_invoice_calc DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING days_overdue  TYPE i
                 thresholds    TYPE tt_days
       RETURNING VALUE(result) TYPE zerp_inv_h-dunning_level.
+
+    CLASS-METHODS payment_error
+      IMPORTING amount         TYPE zerp_payment-amount
+                invoice_status TYPE zerp_inv_h-status
+                open_amount    TYPE zerp_inv_h-gross_amount
+                duplicate      TYPE abap_bool
+      RETURNING VALUE(result)  TYPE string.
 ENDCLASS.
 
 
@@ -58,6 +65,14 @@ CLASS zcl_erp_invoice_calc IMPLEMENTATION.
         result = sy-tabix.
       ENDIF.
     ENDLOOP.
+  ENDMETHOD.
+
+
+  METHOD payment_error.
+    result = COND #( WHEN duplicate = abap_true   THEN `Bank reference already posted`
+                     WHEN invoice_status <> 'O'   THEN `Invoice not found or not open`
+                     WHEN amount <= 0             THEN `Amount must be greater than 0`
+                     WHEN amount > open_amount    THEN |Amount is more than the open { open_amount }| ).
   ENDMETHOD.
 
 ENDCLASS.

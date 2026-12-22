@@ -3,6 +3,7 @@ CLASS ltc_calculate DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARML
     METHODS discounts_add_up FOR TESTING.
     METHODS tax_is_rounded_once FOR TESTING.
     METHODS dunning_level_by_days FOR TESTING.
+    METHODS payment_checks FOR TESTING.
 ENDCLASS.
 
 
@@ -37,6 +38,23 @@ CLASS ltc_calculate IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = zcl_erp_invoice_calc=>dunning_level( days_overdue = 10 thresholds = thresholds ) exp = 1 ).
     cl_abap_unit_assert=>assert_equals( act = zcl_erp_invoice_calc=>dunning_level( days_overdue = 30 thresholds = thresholds ) exp = 2 ).
     cl_abap_unit_assert=>assert_equals( act = zcl_erp_invoice_calc=>dunning_level( days_overdue = 50 thresholds = thresholds ) exp = 3 ).
+  ENDMETHOD.
+
+  METHOD payment_checks.
+    cl_abap_unit_assert=>assert_initial(
+      zcl_erp_invoice_calc=>payment_error( amount = 100 invoice_status = 'O' open_amount = 100 duplicate = abap_false ) ).
+    cl_abap_unit_assert=>assert_equals(
+      act = zcl_erp_invoice_calc=>payment_error( amount = 100 invoice_status = 'O' open_amount = 100 duplicate = abap_true )
+      exp = `Bank reference already posted` ).
+    cl_abap_unit_assert=>assert_equals(
+      act = zcl_erp_invoice_calc=>payment_error( amount = 100 invoice_status = 'P' open_amount = 0 duplicate = abap_false )
+      exp = `Invoice not found or not open` ).
+    cl_abap_unit_assert=>assert_equals(
+      act = zcl_erp_invoice_calc=>payment_error( amount = 0 invoice_status = 'O' open_amount = 100 duplicate = abap_false )
+      exp = `Amount must be greater than 0` ).
+    cl_abap_unit_assert=>assert_char_cp(
+      act = zcl_erp_invoice_calc=>payment_error( amount = '100.01' invoice_status = 'O' open_amount = 100 duplicate = abap_false )
+      exp = `Amount is more than the open*` ).
   ENDMETHOD.
 
 ENDCLASS.

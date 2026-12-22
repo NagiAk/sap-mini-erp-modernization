@@ -34,6 +34,9 @@ annotate entity ZC_ERP_Invoice with
   @UI.identification: [ { position: 80 } ]
   TaxAmount;
 
+  @UI: { lineItem: [ { position: 65 } ], identification: [ { position: 95 } ] }
+  PaidAmount;
+
   @UI: { lineItem: [ { position: 60 } ], identification: [ { position: 90 } ] }
   GrossAmount;
 
