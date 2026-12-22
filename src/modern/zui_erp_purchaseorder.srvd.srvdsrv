@@ -1,5 +1,9 @@
 @EndUserText.label: 'Purchase Order Management'
 define service ZUI_ERP_PURCHASEORDER {
-  expose ZC_ERP_PurchaseOrder     as PurchaseOrder;
-  expose ZC_ERP_PurchaseOrderItem as Item;
+  expose ZC_ERP_PurchaseOrder       as PurchaseOrder;
+  expose ZC_ERP_PurchaseOrderItem   as Item;
+  expose ZC_ERP_GoodsReceipt        as GoodsReceipt;
+  expose ZC_ERP_GoodsReceiptItem    as GoodsReceiptItem;
+  expose ZC_ERP_SupplierInvoice     as SupplierInvoice;
+  expose ZC_ERP_SupplierInvoiceItem as SupplierInvoiceItem;
 }

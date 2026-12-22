@@ -1,0 +1,21 @@
+@Metadata.layer: #CUSTOMER
+annotate entity ZC_ERP_SupplierInvoiceItem with
+{
+  @UI.lineItem: [ { position: 10 } ]
+  SupplierInvoiceItem;
+
+  @UI.lineItem: [ { position: 20 } ]
+  PurchaseOrderItem;
+
+  @UI.lineItem: [ { position: 30 } ]
+  Product;
+
+  @UI.lineItem: [ { position: 40 } ]
+  Quantity;
+
+  @UI.lineItem: [ { position: 50 } ]
+  UnitPrice;
+
+  @UI.lineItem: [ { position: 60 } ]
+  NetAmount;
+}

@@ -1,0 +1,23 @@
+@Metadata.layer: #CUSTOMER
+@UI.headerInfo: { typeName: 'Payment', typeNamePlural: 'Payments', title: { value: 'Payment' } }
+annotate entity ZC_ERP_Payment with
+{
+  @UI.facet: [ { id: 'Payment', type: #IDENTIFICATION_REFERENCE, label: 'Payment', position: 10 } ]
+  @UI: { lineItem: [ { position: 10 } ], identification: [ { position: 10 } ] }
+  Payment;
+
+  @UI: { lineItem: [ { position: 20 } ], identification: [ { position: 20 } ], selectionField: [ { position: 10 } ] }
+  Invoice;
+
+  @UI: { lineItem: [ { position: 30 } ], identification: [ { position: 30 } ], selectionField: [ { position: 20 } ] }
+  Customer;
+
+  @UI: { lineItem: [ { position: 40 } ], identification: [ { position: 40 } ] }
+  PaymentDate;
+
+  @UI: { lineItem: [ { position: 50 } ], identification: [ { position: 50 } ] }
+  Amount;
+
+  @UI: { lineItem: [ { position: 60 } ], identification: [ { position: 60 } ] }
+  BankReference;
+}

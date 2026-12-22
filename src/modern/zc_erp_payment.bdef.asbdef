@@ -1,0 +1,7 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_ERP_Payment alias Payment
+{
+  use create;
+}

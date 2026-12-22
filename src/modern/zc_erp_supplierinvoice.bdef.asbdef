@@ -1,0 +1,15 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_ERP_SupplierInvoice alias SupplierInvoice
+{
+  use action release;
+  use action pay;
+
+  use association _Items;
+}
+
+define behavior for ZC_ERP_SupplierInvoiceItem alias Item
+{
+  use association _SupplierInvoice;
+}

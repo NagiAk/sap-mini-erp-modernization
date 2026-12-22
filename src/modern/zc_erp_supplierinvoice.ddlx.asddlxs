@@ -1,0 +1,42 @@
+@Metadata.layer: #CUSTOMER
+@UI.headerInfo: { typeName: 'Supplier Invoice', typeNamePlural: 'Supplier Invoices', title: { value: 'SupplierInvoice' } }
+annotate entity ZC_ERP_SupplierInvoice with
+{
+  @UI.facet: [
+    { id: 'Invoice', type: #IDENTIFICATION_REFERENCE, label: 'Invoice', position: 10 },
+    { id: 'Items', type: #LINEITEM_REFERENCE, targetElement: '_Items', label: 'Items', position: 20 }
+  ]
+  @UI: {
+    lineItem:       [ { position: 10 },
+                      { type: #FOR_ACTION, dataAction: 'release', label: 'Release' },
+                      { type: #FOR_ACTION, dataAction: 'pay', label: 'Pay' } ],
+    identification: [ { position: 10 },
+                      { type: #FOR_ACTION, dataAction: 'release', label: 'Release' },
+                      { type: #FOR_ACTION, dataAction: 'pay', label: 'Pay' } ]
+  }
+  SupplierInvoice;
+
+  @UI: { lineItem: [ { position: 20 } ], identification: [ { position: 20 } ], selectionField: [ { position: 10 } ] }
+  Supplier;
+
+  @UI: { lineItem: [ { position: 30 } ], identification: [ { position: 30 } ], selectionField: [ { position: 20 } ] }
+  PurchaseOrder;
+
+  @UI: { lineItem: [ { position: 40 } ], identification: [ { position: 40 } ] }
+  SupplierReference;
+
+  @UI.identification: [ { position: 50 } ]
+  InvoiceDate;
+
+  @UI: { lineItem: [ { position: 50 } ], identification: [ { position: 60 } ] }
+  DueDate;
+
+  @UI: { lineItem: [ { position: 60 } ], identification: [ { position: 70 } ] }
+  GrossAmount;
+
+  @UI: { lineItem: [ { position: 70 } ], identification: [ { position: 80 } ], selectionField: [ { position: 30 } ] }
+  Status;
+
+  @UI: { lineItem: [ { position: 80 } ], identification: [ { position: 90 } ] }
+  BlockReason;
+}

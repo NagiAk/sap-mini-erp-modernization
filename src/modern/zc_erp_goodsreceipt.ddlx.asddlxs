@@ -1,0 +1,23 @@
+@Metadata.layer: #CUSTOMER
+@UI.headerInfo: { typeName: 'Goods Receipt', typeNamePlural: 'Goods Receipts', title: { value: 'GoodsReceipt' } }
+annotate entity ZC_ERP_GoodsReceipt with
+{
+  @UI.facet: [
+    { id: 'Receipt', type: #IDENTIFICATION_REFERENCE, label: 'Receipt', position: 10 },
+    { id: 'Items', type: #LINEITEM_REFERENCE, targetElement: '_Items', label: 'Items', position: 20 }
+  ]
+  @UI: { lineItem: [ { position: 10 } ], identification: [ { position: 10 } ] }
+  GoodsReceipt;
+
+  @UI: { lineItem: [ { position: 20 } ], identification: [ { position: 20 } ], selectionField: [ { position: 10 } ] }
+  PurchaseOrder;
+
+  @UI: { lineItem: [ { position: 30 } ], identification: [ { position: 30 } ], selectionField: [ { position: 20 } ] }
+  Supplier;
+
+  @UI: { lineItem: [ { position: 40 } ], identification: [ { position: 40 } ] }
+  ReceiptDate;
+
+  @UI.identification: [ { position: 50 } ]
+  CreatedBy;
+}

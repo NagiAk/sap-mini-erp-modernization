@@ -1,0 +1,15 @@
+@Metadata.layer: #CUSTOMER
+annotate entity ZC_ERP_GoodsReceiptItem with
+{
+  @UI.lineItem: [ { position: 10 } ]
+  GoodsReceiptItem;
+
+  @UI.lineItem: [ { position: 20 } ]
+  PurchaseOrderItem;
+
+  @UI.lineItem: [ { position: 30 } ]
+  Product;
+
+  @UI.lineItem: [ { position: 40 } ]
+  Quantity;
+}

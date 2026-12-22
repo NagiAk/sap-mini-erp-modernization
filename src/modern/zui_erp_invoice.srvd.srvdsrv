@@ -2,4 +2,5 @@
 define service ZUI_ERP_INVOICE {
   expose ZC_ERP_Invoice     as Invoice;
   expose ZC_ERP_InvoiceItem as Item;
+  expose ZC_ERP_Payment     as Payment;
 }
