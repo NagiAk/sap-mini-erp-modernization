@@ -6,10 +6,23 @@ CLASS zcl_erp_receipt_calc DEFINITION PUBLIC FINAL CREATE PUBLIC.
            END OF ty_qty,
            tt_qty TYPE STANDARD TABLE OF ty_qty WITH NON-UNIQUE KEY po_item.
 
+    TYPES: BEGIN OF ty_match,
+             po_item  TYPE zerp_po_i-item_no,
+             quantity TYPE zerp_po_i-quantity,
+             price    TYPE zerp_po_i-unit_price,
+           END OF ty_match,
+           tt_match TYPE STANDARD TABLE OF ty_match WITH NON-UNIQUE KEY po_item.
+
     CLASS-METHODS receipt_error
       IMPORTING received      TYPE tt_qty
                 open          TYPE tt_qty
       RETURNING VALUE(result) TYPE string.
+
+    CLASS-METHODS block_reason
+      IMPORTING invoiced      TYPE tt_match
+                expected      TYPE tt_match
+                tolerance_pct TYPE zerp_inv_i-discount_pct
+      RETURNING VALUE(result) TYPE zerp_sinv_h-block_reason.
 ENDCLASS.
 
 
@@ -37,6 +50,21 @@ CLASS zcl_erp_receipt_calc IMPLEMENTATION.
       ENDIF.
       IF total-quantity > open[ po_item = total-po_item ]-quantity.
         result = |Item { total-po_item }: more than the open { open[ po_item = total-po_item ]-quantity }|.
+        RETURN.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
+
+  METHOD block_reason.
+    LOOP AT invoiced INTO DATA(line).
+      DATA(order) = VALUE #( expected[ po_item = line-po_item ] OPTIONAL ).
+      IF line-quantity > order-quantity.
+        result = |Item { line-po_item }: invoiced more than received|.
+        RETURN.
+      ENDIF.
+      IF line-price > order-price * ( 100 + tolerance_pct ) / 100.
+        result = |Item { line-po_item }: price above order|.
         RETURN.
       ENDIF.
     ENDLOOP.

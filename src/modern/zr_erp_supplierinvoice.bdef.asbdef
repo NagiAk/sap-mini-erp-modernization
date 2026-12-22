@@ -1,0 +1,62 @@
+managed implementation in class zbp_r_erp_supplierinvoice unique;
+strict ( 2 );
+
+define behavior for ZR_ERP_SupplierInvoice alias SupplierInvoice
+persistent table zerp_sinv_h
+lock master
+authorization master ( global )
+early numbering
+{
+  create;
+  update ( internal );
+  association _Items { create; }
+
+  field ( readonly ) SupplierInvoice, Supplier, DueDate, NetAmount, TaxAmount, GrossAmount,
+                     Currency, Status, BlockReason;
+  field ( mandatory : create ) PurchaseOrder, SupplierReference, InvoiceDate;
+
+  determination match on save { create; }
+  validation validateInvoice on save { create; }
+
+  mapping for zerp_sinv_h
+  {
+    SupplierInvoice   = sinv_id;
+    Supplier          = supplier_id;
+    PurchaseOrder     = po_id;
+    SupplierReference = supplier_ref;
+    InvoiceDate       = invoice_date;
+    DueDate           = due_date;
+    NetAmount         = net_amount;
+    TaxAmount         = tax_amount;
+    GrossAmount       = gross_amount;
+    Currency          = currency;
+    Status            = status;
+    BlockReason       = block_reason;
+  }
+}
+
+define behavior for ZR_ERP_SupplierInvoiceItem alias Item
+persistent table zerp_sinv_i
+lock dependent by _SupplierInvoice
+authorization dependent by _SupplierInvoice
+early numbering
+{
+  update ( internal );
+  association _SupplierInvoice;
+
+  field ( readonly ) SupplierInvoice, SupplierInvoiceItem, Product, Unit, NetAmount, Currency;
+  field ( mandatory : create ) PurchaseOrderItem, Quantity, UnitPrice;
+
+  mapping for zerp_sinv_i
+  {
+    SupplierInvoice     = sinv_id;
+    SupplierInvoiceItem = item_no;
+    PurchaseOrderItem   = po_item;
+    Product             = product_id;
+    Quantity            = quantity;
+    Unit                = unit;
+    UnitPrice           = unit_price;
+    NetAmount           = net_amount;
+    Currency            = currency;
+  }
+}

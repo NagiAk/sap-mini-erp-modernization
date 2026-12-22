@@ -1,14 +1,17 @@
-CLASS ltc_receipt_error DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+CLASS ltc_checks DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
   PRIVATE SECTION.
     METHODS within_open_passes FOR TESTING.
     METHODS lines_are_summed FOR TESTING.
     METHODS unknown_item_fails FOR TESTING.
     METHODS zero_quantity_fails FOR TESTING.
     METHODS empty_receipt_fails FOR TESTING.
+    METHODS price_within_tolerance FOR TESTING.
+    METHODS price_above_tolerance FOR TESTING.
+    METHODS invoiced_more_than_received FOR TESTING.
 ENDCLASS.
 
 
-CLASS ltc_receipt_error IMPLEMENTATION.
+CLASS ltc_checks IMPLEMENTATION.
 
   METHOD within_open_passes.
     cl_abap_unit_assert=>assert_initial( zcl_erp_receipt_calc=>receipt_error(
@@ -44,6 +47,31 @@ CLASS ltc_receipt_error IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals(
       act = zcl_erp_receipt_calc=>receipt_error( received = VALUE #( ) open = VALUE #( ) )
       exp = `Receipt has no items` ).
+  ENDMETHOD.
+
+  METHOD price_within_tolerance.
+    cl_abap_unit_assert=>assert_initial( zcl_erp_receipt_calc=>block_reason(
+      invoiced      = VALUE #( ( po_item = '000010' quantity = 5 price = 102 ) )
+      expected      = VALUE #( ( po_item = '000010' quantity = 5 price = 100 ) )
+      tolerance_pct = 2 ) ).
+  ENDMETHOD.
+
+  METHOD price_above_tolerance.
+    cl_abap_unit_assert=>assert_equals(
+      act = zcl_erp_receipt_calc=>block_reason(
+              invoiced      = VALUE #( ( po_item = '000010' quantity = 5 price = '102.01' ) )
+              expected      = VALUE #( ( po_item = '000010' quantity = 5 price = 100 ) )
+              tolerance_pct = 2 )
+      exp = `Item 000010: price above order` ).
+  ENDMETHOD.
+
+  METHOD invoiced_more_than_received.
+    cl_abap_unit_assert=>assert_equals(
+      act = zcl_erp_receipt_calc=>block_reason(
+              invoiced      = VALUE #( ( po_item = '000010' quantity = 6 price = 100 ) )
+              expected      = VALUE #( ( po_item = '000010' quantity = 5 price = 100 ) )
+              tolerance_pct = 2 )
+      exp = `Item 000010: invoiced more than received` ).
   ENDMETHOD.
 
 ENDCLASS.
