@@ -15,6 +15,7 @@ Mini ERP built twice in ABAP: legacy code vs. modern S/4HANA clean core (RAP, CD
 - `ZERP_LEG_REORDER` creates requisitions and purchase orders for low stock
 - `ZERP_LEG_GOODS_RECEIPT` posts goods receipts from the warehouse scanner file
 - `ZERP_LEG_SUPPLIER_INVOICE` posts supplier invoices with a three-way match
+- `ZERP_LEG_SUPPLIER_PAYMENT` is the daily supplier payment run
 
 `src/modern` does the same two jobs on ABAP Cloud with a managed RAP business object on the same tables.
 
@@ -29,6 +30,7 @@ Mini ERP built twice in ABAP: legacy code vs. modern S/4HANA clean core (RAP, CD
 - `ZCL_ERP_REORDER_RUN` orders low stock straight into purchase orders, proposals in `ZCL_ERP_REORDER_CALC`
 - `ZR_ERP_GOODSRECEIPT` with `ZCL_ERP_GOODS_RECEIPT_UPLOAD` posting the same scanner file through EML
 - `ZR_ERP_SUPPLIERINVOICE` with `ZCL_ERP_SUPPL_INVOICE_UPLOAD`, matching in `ZCL_ERP_RECEIPT_CALC`
+- `ZCL_ERP_SUPPL_PAYMENT_RUN` calls the `pay` action on every invoice that is due or still inside its discount window
 
 Both sides keep the same codes and id formats, so the legacy delivery run also picks up orders created by the modern side.
 
@@ -63,9 +65,12 @@ Both sides keep the same codes and id formats, so the legacy delivery run also p
 | Invoice quantity compared with the ordered quantity, goods never received get paid | compared with received minus already invoiced |
 | Price tolerance applied as 2 EUR instead of 2 % | tolerance in percent |
 | Same supplier invoice posted twice | supplier reference checked, duplicate rejected |
+| Blocked supplier invoices get paid | only open invoices can be paid |
+| Only invoices due exactly today are paid, a skipped day is never caught up | everything due up to today |
+| Cash discount always taken, even when paying on the due date | discount only inside the supplier's discount days, paid early to get it |
 
 ## Running the modern side
 
 1. Pull the repo with abapGit and activate everything.
 2. Create service bindings on `ZUI_ERP_SALESORDER`, `ZUI_ERP_INVOICE` and `ZUI_ERP_PURCHASEORDER` (OData V4 UI), publish them, and preview.
-3. Run `ZCL_ERP_TEST_DATA`, then `ZCL_ERP_ORDER_UPLOAD`, `ZCL_ERP_DELIVERY_RUN`, `ZCL_ERP_INVOICE_RUN`, `ZCL_ERP_PAYMENT_UPLOAD`, `ZCL_ERP_DUNNING_RUN`, `ZCL_ERP_REORDER_RUN`, `ZCL_ERP_GOODS_RECEIPT_UPLOAD` and `ZCL_ERP_SUPPL_INVOICE_UPLOAD` with F9.
+3. Run `ZCL_ERP_TEST_DATA`, then `ZCL_ERP_ORDER_UPLOAD`, `ZCL_ERP_DELIVERY_RUN`, `ZCL_ERP_INVOICE_RUN`, `ZCL_ERP_PAYMENT_UPLOAD`, `ZCL_ERP_DUNNING_RUN`, `ZCL_ERP_REORDER_RUN`, `ZCL_ERP_GOODS_RECEIPT_UPLOAD`, `ZCL_ERP_SUPPL_INVOICE_UPLOAD` and `ZCL_ERP_SUPPL_PAYMENT_RUN` with F9.

@@ -8,6 +8,8 @@ CLASS ltc_checks DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS
     METHODS price_within_tolerance FOR TESTING.
     METHODS price_above_tolerance FOR TESTING.
     METHODS invoiced_more_than_received FOR TESTING.
+    METHODS discount_inside_window FOR TESTING.
+    METHODS no_discount_after_window FOR TESTING.
 ENDCLASS.
 
 
@@ -72,6 +74,25 @@ CLASS ltc_checks IMPLEMENTATION.
               expected      = VALUE #( ( po_item = '000010' quantity = 5 price = 100 ) )
               tolerance_pct = 2 )
       exp = `Item 000010: invoiced more than received` ).
+  ENDMETHOD.
+
+  METHOD discount_inside_window.
+    cl_abap_unit_assert=>assert_equals(
+      act = zcl_erp_receipt_calc=>cash_discount( gross         = 1000
+                                                 invoice_date  = '20261201'
+                                                 pay_date      = '20261211'
+                                                 discount_days = 10
+                                                 discount_pct  = 2 )
+      exp = 20 ).
+  ENDMETHOD.
+
+  METHOD no_discount_after_window.
+    cl_abap_unit_assert=>assert_initial(
+      zcl_erp_receipt_calc=>cash_discount( gross         = 1000
+                                           invoice_date  = '20261201'
+                                           pay_date      = '20261212'
+                                           discount_days = 10
+                                           discount_pct  = 2 ) ).
   ENDMETHOD.
 
 ENDCLASS.

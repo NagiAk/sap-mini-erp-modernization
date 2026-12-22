@@ -15,6 +15,9 @@ CLASS lhc_supplierinvoice DEFINITION INHERITING FROM cl_abap_behavior_handler.
     METHODS validateinvoice FOR VALIDATE ON SAVE
       IMPORTING keys FOR SupplierInvoice~validateInvoice.
 
+    METHODS pay FOR MODIFY
+      IMPORTING keys FOR ACTION SupplierInvoice~pay RESULT result.
+
     METHODS config
       IMPORTING key           TYPE zerp_config-config_key
       RETURNING VALUE(result) TYPE zerp_inv_i-discount_pct.
@@ -24,7 +27,8 @@ ENDCLASS.
 CLASS lhc_supplierinvoice IMPLEMENTATION.
 
   METHOD get_global_authorizations.
-    result = VALUE #( %create = if_abap_behv=>auth-allowed ).
+    result = VALUE #( %create     = if_abap_behv=>auth-allowed
+                      %action-pay = if_abap_behv=>auth-allowed ).
   ENDMETHOD.
 
 
@@ -164,9 +168,77 @@ CLASS lhc_supplierinvoice IMPLEMENTATION.
   ENDMETHOD.
 
 
+  METHOD pay.
+    READ ENTITIES OF zr_erp_supplierinvoice IN LOCAL MODE
+      ENTITY SupplierInvoice ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(invoices).
+
+    LOOP AT invoices INTO DATA(invoice).
+      IF invoice-Status <> 'O'.
+        APPEND VALUE #( %tky = invoice-%tky ) TO failed-supplierinvoice.
+        APPEND VALUE #( %tky = invoice-%tky
+                        %msg = new_message_with_text(
+                                 text = |Supplier invoice { invoice-SupplierInvoice } is blocked or already paid| ) )
+          TO reported-supplierinvoice.
+        CONTINUE.
+      ENDIF.
+
+      MODIFY ENTITIES OF zr_erp_supplierinvoice IN LOCAL MODE
+        ENTITY SupplierInvoice UPDATE FIELDS ( Status )
+        WITH VALUE #( ( %tky = invoice-%tky Status = 'P' ) ).
+
+      invoice-Status = 'P'.
+      APPEND VALUE #( %tky = invoice-%tky %param = invoice ) TO result.
+    ENDLOOP.
+  ENDMETHOD.
+
+
   METHOD config.
     SELECT SINGLE FROM zerp_config FIELDS config_value WHERE config_key = @key INTO @DATA(value).
     result = value.
+  ENDMETHOD.
+
+ENDCLASS.
+
+
+CLASS lsc_zr_erp_supplierinvoice DEFINITION INHERITING FROM cl_abap_behavior_saver.
+  PROTECTED SECTION.
+    METHODS save_modified REDEFINITION.
+ENDCLASS.
+
+
+CLASS lsc_zr_erp_supplierinvoice IMPLEMENTATION.
+
+  METHOD save_modified.
+    DATA(today) = cl_abap_context_info=>get_system_date( ).
+
+    LOOP AT update-supplierinvoice INTO DATA(paid) WHERE %control-Status = if_abap_behv=>mk-on AND Status = 'P'.
+      READ ENTITIES OF zr_erp_supplierinvoice IN LOCAL MODE
+        ENTITY SupplierInvoice FIELDS ( Supplier InvoiceDate GrossAmount Currency ) WITH VALUE #( ( %tky = paid-%tky ) )
+        RESULT DATA(invoices).
+      DATA(invoice) = invoices[ 1 ].
+
+      SELECT SINGLE FROM zerp_supplier FIELDS discount_days, discount_pct
+        WHERE supplier_id = @invoice-Supplier
+        INTO @DATA(terms).
+
+      DATA(discount) = zcl_erp_receipt_calc=>cash_discount( gross         = invoice-GrossAmount
+                                                            invoice_date  = invoice-InvoiceDate
+                                                            pay_date      = today
+                                                            discount_days = terms-discount_days
+                                                            discount_pct  = terms-discount_pct ).
+
+      " shortcut: MAX + 1 can collide when two payment runs overlap, move to a number range object when one is maintained
+      SELECT SINGLE FROM zerp_spayment FIELDS MAX( spay_id ) INTO @DATA(last_id).
+      INSERT zerp_spayment FROM @( VALUE zerp_spayment(
+        spay_id         = |SP{ CONV i( last_id+2(8) ) + 1 WIDTH = 8 ALIGN = RIGHT PAD = '0' }|
+        sinv_id         = paid-SupplierInvoice
+        supplier_id     = invoice-Supplier
+        payment_date    = today
+        amount          = invoice-GrossAmount - discount
+        discount_amount = discount
+        currency        = invoice-Currency ) ).
+    ENDLOOP.
   ENDMETHOD.
 
 ENDCLASS.

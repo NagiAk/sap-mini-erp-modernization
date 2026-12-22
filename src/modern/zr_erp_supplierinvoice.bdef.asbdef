@@ -1,4 +1,4 @@
-managed implementation in class zbp_r_erp_supplierinvoice unique;
+managed with additional save implementation in class zbp_r_erp_supplierinvoice unique;
 strict ( 2 );
 
 define behavior for ZR_ERP_SupplierInvoice alias SupplierInvoice
@@ -14,6 +14,8 @@ early numbering
   field ( readonly ) SupplierInvoice, Supplier, DueDate, NetAmount, TaxAmount, GrossAmount,
                      Currency, Status, BlockReason;
   field ( mandatory : create ) PurchaseOrder, SupplierReference, InvoiceDate;
+
+  action pay result [1] $self;
 
   determination match on save { create; }
   validation validateInvoice on save { create; }

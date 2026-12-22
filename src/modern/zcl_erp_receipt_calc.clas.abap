@@ -23,6 +23,14 @@ CLASS zcl_erp_receipt_calc DEFINITION PUBLIC FINAL CREATE PUBLIC.
                 expected      TYPE tt_match
                 tolerance_pct TYPE zerp_inv_i-discount_pct
       RETURNING VALUE(result) TYPE zerp_sinv_h-block_reason.
+
+    CLASS-METHODS cash_discount
+      IMPORTING gross         TYPE zerp_sinv_h-gross_amount
+                invoice_date  TYPE d
+                pay_date      TYPE d
+                discount_days TYPE i
+                discount_pct  TYPE zerp_supplier-discount_pct
+      RETURNING VALUE(result) TYPE zerp_spayment-discount_amount.
 ENDCLASS.
 
 
@@ -68,6 +76,13 @@ CLASS zcl_erp_receipt_calc IMPLEMENTATION.
         RETURN.
       ENDIF.
     ENDLOOP.
+  ENDMETHOD.
+
+
+  METHOD cash_discount.
+    IF pay_date - invoice_date <= discount_days.
+      result = gross * discount_pct / 100.
+    ENDIF.
   ENDMETHOD.
 
 ENDCLASS.
