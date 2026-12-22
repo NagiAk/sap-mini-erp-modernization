@@ -1,0 +1,53 @@
+managed with additional save implementation in class zbp_r_erp_goodsreceipt unique;
+strict ( 2 );
+
+define behavior for ZR_ERP_GoodsReceipt alias GoodsReceipt
+persistent table zerp_gr_h
+lock master
+authorization master ( global )
+early numbering
+{
+  create;
+  update ( internal );
+  association _Items { create; }
+
+  field ( readonly ) GoodsReceipt, Supplier, ReceiptDate, CreatedBy;
+  field ( mandatory : create ) PurchaseOrder;
+
+  determination setDefaults on modify { create; }
+  validation validateReceipt on save { create; }
+
+  mapping for zerp_gr_h
+  {
+    GoodsReceipt  = gr_id;
+    PurchaseOrder = po_id;
+    Supplier      = supplier_id;
+    ReceiptDate   = gr_date;
+    CreatedBy     = created_by;
+  }
+}
+
+define behavior for ZR_ERP_GoodsReceiptItem alias Item
+persistent table zerp_gr_i
+lock dependent by _GoodsReceipt
+authorization dependent by _GoodsReceipt
+early numbering
+{
+  update ( internal );
+  association _GoodsReceipt;
+
+  field ( readonly ) GoodsReceipt, GoodsReceiptItem, Product, Unit;
+  field ( mandatory : create ) PurchaseOrderItem, Quantity;
+
+  determination setFromOrder on modify { create; }
+
+  mapping for zerp_gr_i
+  {
+    GoodsReceipt      = gr_id;
+    GoodsReceiptItem  = item_no;
+    PurchaseOrderItem = po_item;
+    Product           = product_id;
+    Quantity          = quantity;
+    Unit              = unit;
+  }
+}
