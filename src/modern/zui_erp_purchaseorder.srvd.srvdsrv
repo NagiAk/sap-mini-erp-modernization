@@ -1,0 +1,5 @@
+@EndUserText.label: 'Purchase Order Management'
+define service ZUI_ERP_PURCHASEORDER {
+  expose ZC_ERP_PurchaseOrder     as PurchaseOrder;
+  expose ZC_ERP_PurchaseOrderItem as Item;
+}

@@ -1,0 +1,57 @@
+managed implementation in class zbp_r_erp_purchaseorder unique;
+strict ( 2 );
+
+define behavior for ZR_ERP_PurchaseOrder alias PurchaseOrder
+persistent table zerp_po_h
+lock master
+authorization master ( global )
+early numbering
+{
+  create;
+  update;
+  association _Items { create; }
+
+  field ( readonly ) PurchaseOrder, OrderDate, Status, Currency, CreatedBy;
+  field ( mandatory : create, readonly : update ) Supplier;
+
+  determination setDefaults on modify { create; }
+  validation validateSupplier on save { create; field Supplier; }
+
+  mapping for zerp_po_h
+  {
+    PurchaseOrder = po_id;
+    Supplier      = supplier_id;
+    OrderDate     = po_date;
+    Status        = status;
+    Currency      = currency;
+    CreatedBy     = created_by;
+  }
+}
+
+define behavior for ZR_ERP_PurchaseOrderItem alias Item
+persistent table zerp_po_i
+lock dependent by _PurchaseOrder
+authorization dependent by _PurchaseOrder
+early numbering
+{
+  update ( internal );
+  association _PurchaseOrder;
+
+  field ( readonly ) PurchaseOrder, PurchaseOrderItem, ReceivedQuantity, Unit, UnitPrice, Currency;
+  field ( mandatory ) Product, Quantity;
+
+  determination setPrice on modify { create; field Product; }
+  validation validateItem on save { create; field Product, Quantity; }
+
+  mapping for zerp_po_i
+  {
+    PurchaseOrder     = po_id;
+    PurchaseOrderItem = item_no;
+    Product           = product_id;
+    Quantity          = quantity;
+    ReceivedQuantity  = received_qty;
+    Unit              = unit;
+    UnitPrice         = unit_price;
+    Currency          = currency;
+  }
+}

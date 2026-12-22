@@ -12,6 +12,7 @@ Mini ERP built twice in ABAP: legacy code vs. modern S/4HANA clean core (RAP, CD
 - `ZERP_LEG_INVOICE` bills every open delivery
 - `ZERP_LEG_DUNNING` sends reminders for overdue invoices
 - `ZERP_LEG_PAYMENT` posts incoming payments from the bank statement file
+- `ZERP_LEG_REORDER` creates requisitions and purchase orders for low stock
 
 `src/modern` does the same two jobs on ABAP Cloud with a managed RAP business object on the same tables.
 
@@ -22,6 +23,8 @@ Mini ERP built twice in ABAP: legacy code vs. modern S/4HANA clean core (RAP, CD
 - `ZCL_ERP_INVOICE_RUN` creates an invoice for every open delivery
 - `ZCL_ERP_DUNNING_RUN` calls the `dun` action on every overdue invoice
 - `ZR_ERP_PAYMENT` with `ZCL_ERP_PAYMENT_UPLOAD` posting the same bank statement through EML
+- `ZR_ERP_PURCHASEORDER` / `ZC_ERP_PURCHASEORDER` with the service `ZUI_ERP_PURCHASEORDER`
+- `ZCL_ERP_REORDER_RUN` orders low stock straight into purchase orders, proposals in `ZCL_ERP_REORDER_CALC`
 
 Both sides keep the same codes and id formats, so the legacy delivery run also picks up orders created by the modern side.
 
@@ -44,9 +47,14 @@ Both sides keep the same codes and id formats, so the legacy delivery run also p
 | Payment for an unknown invoice is booked on the previous invoice | rejected |
 | Invoice only marked paid when one payment equals the total, partial payments never close it | marked paid once the payments cover the total |
 | Same bank statement line posted twice | bank reference checked, duplicate rejected |
+| `AT NEW supplier_id` also fires on every product change, one purchase order per line | one purchase order per supplier |
+| Open purchase orders ignored, the same product is reordered every night | open quantity counts as stock |
+| Products without a stock record are never reordered | treated as zero stock |
+| Product without a supplier gets a purchase order with a blank supplier | skipped |
+| Purchase order currency hardcoded to EUR | taken from the supplier |
 
 ## Running the modern side
 
 1. Pull the repo with abapGit and activate everything.
-2. Create service bindings on `ZUI_ERP_SALESORDER` and `ZUI_ERP_INVOICE` (OData V4 UI), publish them, and preview.
-3. Run `ZCL_ERP_TEST_DATA`, then `ZCL_ERP_ORDER_UPLOAD`, `ZCL_ERP_DELIVERY_RUN`, `ZCL_ERP_INVOICE_RUN`, `ZCL_ERP_PAYMENT_UPLOAD` and `ZCL_ERP_DUNNING_RUN` with F9.
+2. Create service bindings on `ZUI_ERP_SALESORDER`, `ZUI_ERP_INVOICE` and `ZUI_ERP_PURCHASEORDER` (OData V4 UI), publish them, and preview.
+3. Run `ZCL_ERP_TEST_DATA`, then `ZCL_ERP_ORDER_UPLOAD`, `ZCL_ERP_DELIVERY_RUN`, `ZCL_ERP_INVOICE_RUN`, `ZCL_ERP_PAYMENT_UPLOAD`, `ZCL_ERP_DUNNING_RUN` and `ZCL_ERP_REORDER_RUN` with F9.

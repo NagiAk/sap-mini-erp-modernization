@@ -1,0 +1,15 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_ERP_PurchaseOrder alias PurchaseOrder
+{
+  use create;
+  use update;
+
+  use association _Items { create; }
+}
+
+define behavior for ZC_ERP_PurchaseOrderItem alias Item
+{
+  use association _PurchaseOrder;
+}
