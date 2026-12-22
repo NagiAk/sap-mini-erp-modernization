@@ -1,6 +1,22 @@
 # sap-mini-erp-modernization
 Mini ERP built twice in ABAP: legacy code vs. modern S/4HANA clean core (RAP, CDS, Fiori)
 
+The same order-to-cash and procure-to-pay processes run on the same tables twice. The legacy side has the bugs that old ECC code tends to have; the modern side fixes each one, and the table below pairs them up.
+
+```mermaid
+flowchart LR
+  subgraph O2C[Order to cash]
+    SO[Sales order] --> DL[Delivery] --> IV[Invoice] --> PY[Payment]
+    IV --> DN[Dunning]
+  end
+  subgraph P2P[Procure to pay]
+    RO[Reorder] --> PO[Purchase order] --> GR[Goods receipt] --> SI[Supplier invoice] --> SP[Supplier payment]
+  end
+  DL -- stock out --> ST[(Stock)]
+  GR -- stock in --> ST
+  ST -- low stock --> RO
+```
+
 ## What's in here
 
 `src/shared` holds the tables and a test data class (`ZCL_ERP_TEST_DATA`, run with F9).
@@ -17,7 +33,7 @@ Mini ERP built twice in ABAP: legacy code vs. modern S/4HANA clean core (RAP, CD
 - `ZERP_LEG_SUPPLIER_INVOICE` posts supplier invoices with a three-way match
 - `ZERP_LEG_SUPPLIER_PAYMENT` is the daily supplier payment run
 
-`src/modern` does the same two jobs on ABAP Cloud with a managed RAP business object on the same tables.
+`src/modern` does the same jobs on ABAP Cloud with managed RAP business objects on the same tables.
 
 - `ZR_ERP_SALESORDER` / `ZC_ERP_SALESORDER` with the service `ZUI_ERP_SALESORDER`
 - `ZCL_ERP_ORDER_UPLOAD` pushes the same CSV through EML
@@ -31,6 +47,7 @@ Mini ERP built twice in ABAP: legacy code vs. modern S/4HANA clean core (RAP, CD
 - `ZR_ERP_GOODSRECEIPT` with `ZCL_ERP_GOODS_RECEIPT_UPLOAD` posting the same scanner file through EML
 - `ZR_ERP_SUPPLIERINVOICE` with `ZCL_ERP_SUPPL_INVOICE_UPLOAD`, matching in `ZCL_ERP_RECEIPT_CALC`
 - `ZCL_ERP_SUPPL_PAYMENT_RUN` calls the `pay` action on every invoice that is due or still inside its discount window
+- A blocked supplier invoice is approved with the `release` action in the Fiori app
 
 Both sides keep the same codes and id formats, so the legacy delivery run also picks up orders created by the modern side.
 
@@ -74,3 +91,4 @@ Both sides keep the same codes and id formats, so the legacy delivery run also p
 1. Pull the repo with abapGit and activate everything.
 2. Create service bindings on `ZUI_ERP_SALESORDER`, `ZUI_ERP_INVOICE` (invoices and payments) and `ZUI_ERP_PURCHASEORDER` (purchase orders, goods receipts, supplier invoices), OData V4 UI, publish them, and preview.
 3. Run `ZCL_ERP_TEST_DATA`, then `ZCL_ERP_ORDER_UPLOAD`, `ZCL_ERP_DELIVERY_RUN`, `ZCL_ERP_INVOICE_RUN`, `ZCL_ERP_PAYMENT_UPLOAD`, `ZCL_ERP_DUNNING_RUN`, `ZCL_ERP_REORDER_RUN`, `ZCL_ERP_GOODS_RECEIPT_UPLOAD`, `ZCL_ERP_SUPPL_INVOICE_UPLOAD` and `ZCL_ERP_SUPPL_PAYMENT_RUN` with F9.
+4. Run the unit tests with Ctrl+Shift+F10 on the package. The calculation classes are pure logic; the sales order tests run the BO through EML on SQL test doubles.
