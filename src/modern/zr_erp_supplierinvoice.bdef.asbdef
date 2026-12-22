@@ -16,6 +16,7 @@ early numbering
   field ( mandatory : create ) PurchaseOrder, SupplierReference, InvoiceDate;
 
   action pay result [1] $self;
+  action release result [1] $self;
 
   determination match on save { create; }
   validation validateInvoice on save { create; }

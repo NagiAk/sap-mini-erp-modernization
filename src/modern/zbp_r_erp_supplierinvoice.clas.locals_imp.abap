@@ -18,6 +18,9 @@ CLASS lhc_supplierinvoice DEFINITION INHERITING FROM cl_abap_behavior_handler.
     METHODS pay FOR MODIFY
       IMPORTING keys FOR ACTION SupplierInvoice~pay RESULT result.
 
+    METHODS release FOR MODIFY
+      IMPORTING keys FOR ACTION SupplierInvoice~release RESULT result.
+
     METHODS config
       IMPORTING key           TYPE zerp_config-config_key
       RETURNING VALUE(result) TYPE zerp_inv_i-discount_pct.
@@ -27,8 +30,9 @@ ENDCLASS.
 CLASS lhc_supplierinvoice IMPLEMENTATION.
 
   METHOD get_global_authorizations.
-    result = VALUE #( %create     = if_abap_behv=>auth-allowed
-                      %action-pay = if_abap_behv=>auth-allowed ).
+    result = VALUE #( %create         = if_abap_behv=>auth-allowed
+                      %action-pay     = if_abap_behv=>auth-allowed
+                      %action-release = if_abap_behv=>auth-allowed ).
   ENDMETHOD.
 
 
@@ -188,6 +192,31 @@ CLASS lhc_supplierinvoice IMPLEMENTATION.
         WITH VALUE #( ( %tky = invoice-%tky Status = 'P' ) ).
 
       invoice-Status = 'P'.
+      APPEND VALUE #( %tky = invoice-%tky %param = invoice ) TO result.
+    ENDLOOP.
+  ENDMETHOD.
+
+
+  METHOD release.
+    READ ENTITIES OF zr_erp_supplierinvoice IN LOCAL MODE
+      ENTITY SupplierInvoice ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(invoices).
+
+    LOOP AT invoices INTO DATA(invoice).
+      IF invoice-Status <> 'B'.
+        APPEND VALUE #( %tky = invoice-%tky ) TO failed-supplierinvoice.
+        APPEND VALUE #( %tky = invoice-%tky
+                        %msg = new_message_with_text( text = |Supplier invoice { invoice-SupplierInvoice } is not blocked| ) )
+          TO reported-supplierinvoice.
+        CONTINUE.
+      ENDIF.
+
+      MODIFY ENTITIES OF zr_erp_supplierinvoice IN LOCAL MODE
+        ENTITY SupplierInvoice UPDATE FIELDS ( Status BlockReason )
+        WITH VALUE #( ( %tky = invoice-%tky Status = 'O' BlockReason = '' ) ).
+
+      invoice-Status = 'O'.
+      CLEAR invoice-BlockReason.
       APPEND VALUE #( %tky = invoice-%tky %param = invoice ) TO result.
     ENDLOOP.
   ENDMETHOD.
